@@ -3,6 +3,7 @@ from scanner.db import init_db, get_connection
 from scanner.discovery import discover_hosts, save_hosts
 from scanner.portscan import scan_host
 from scanner.credcheck import run_credential_checks
+from scanner.cvelookup import run_cve_lookup
 
 def create_scan(subnet: str) -> int:
     conn = get_connection()
@@ -46,8 +47,11 @@ def main():
         for host in hosts:
             scan_host(host["ip"], host["id"])
 
-    if args.phase == 3:
+    if args.phase >= 3:
         run_credential_checks(scan_id, "wordlists/defaults.txt")
+
+    if args.phase == 4:
+        run_cve_lookup(scan_id)
 
 if __name__ == "__main__":
     main()
