@@ -41,17 +41,22 @@ def main():
             hosts = discover_hosts(args.subnet)
             save_hosts(hosts, scan_id)
 
-    if args.phase >= 2:
+    if args.phase == 2:
         hosts = get_hosts(scan_id)
         print(f"\n[*] Starting port scan on {len(hosts)} host(s)...")
         for host in hosts:
             scan_host(host["ip"], host["id"])
 
-    if args.phase >= 3:
+    if args.phase == 3:
         run_credential_checks(scan_id, "wordlists/defaults.txt")
 
     if args.phase == 4:
         run_cve_lookup(scan_id)
+
+    if args.phase == 5:
+        print("\n[*] Launching dashboard at http://localhost:5000")
+        from dashboard.app import app
+        app.run(debug=False, host="0.0.0.0", port=5000)
 
 if __name__ == "__main__":
     main()
