@@ -2,6 +2,7 @@ import argparse
 from scanner.db import init_db, get_connection
 from scanner.discovery import discover_hosts, save_hosts
 from scanner.portscan import scan_host
+from scanner.credcheck import run_credential_checks
 
 def create_scan(subnet: str) -> int:
     conn = get_connection()
@@ -13,7 +14,6 @@ def create_scan(subnet: str) -> int:
     return scan_id
 
 def get_hosts(scan_id: int) -> list:
-    """Fetch all hosts for a given scan from the database."""
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM hosts WHERE scan_id = ?", (scan_id,))
@@ -25,7 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description="Network Security Scanner")
     parser.add_argument("--subnet", default="192.168.1.0/24")
     parser.add_argument("--phase", type=int, default=1)
-    parser.add_argument("--scan-id", type=int, help="Reuse existing scan ID instead of creating new one")
+    parser.add_argument("--scan-id", type=int, help="Reuse existing scan ID")
     args = parser.parse_args()
 
     init_db()
@@ -43,9 +43,11 @@ def main():
     if args.phase >= 2:
         hosts = get_hosts(scan_id)
         print(f"\n[*] Starting port scan on {len(hosts)} host(s)...")
-
         for host in hosts:
             scan_host(host["ip"], host["id"])
+
+    if args.phase == 3:
+        run_credential_checks(scan_id, "wordlists/defaults.txt")
 
 if __name__ == "__main__":
     main()

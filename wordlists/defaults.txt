@@ -1,0 +1,15 @@
+admin:admin
+admin:password
+admin:1234
+admin:12345
+admin:123456
+admin:
+root:root
+root:password
+root:
+user:user
+user:password
+admin:admin123
+administrator:administrator
+administrator:password
+guest:guest

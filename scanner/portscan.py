@@ -115,6 +115,13 @@ def scan_host(ip: str, host_id: int, ports: list[int] = None) -> list[dict]:
     """
     if ports is None:
         ports = list(range(1, 1001))  # Top 1000 ports by default
+   # Clear any existing services for this host to prevent duplicates on rerun
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM services WHERE host_id = ?", (host_id,))
+    conn.commit()
+    conn.close()
+
 
     console.print(f"\n[bold cyan][*] Scanning {ip} ({len(ports)} ports)...[/bold cyan]")
 
